@@ -1,0 +1,60 @@
+<div class="conteudo-componente">
+  <div class="dropdown bloco-acao">
+    <!-- Conteúdo colapsável -->
+    <div>
+      <div class="menu-acao">
+        <div class="menu-camadas">
+          <button class="botao-camada" (click)="alterarProfundidade(-1)">−</button>
+          <input
+            type="number"
+            [ngModel]="maxDepth"
+            (ngModelChange)="atualizarExpansao()"
+            class="input-camada"
+            min="0"
+          />
+          <button class="botao-camada" (click)="alterarProfundidade(1)">+</button>
+        </div>
+        <button class="botao-acao" (click)="abrirTudo()">Abrir Tudo</button>
+        <button class="botao-acao botao-danger" (click)="fecharTudo()">Fechar Tudo</button>
+      </div>
+    </div>
+    <button class="botao-copiar" (click)="copiarParaClipboard()">
+      <i class="fa fa-clipboard"></i> Copiar
+    </button>
+  </div>
+
+
+  <div>
+    <ng-container *ngTemplateOutlet="arvore; context: { $implicit: data, path: '' }"></ng-container>
+  </div>
+
+  <ng-template #arvore let-dados let-path="path">
+    <ul [ngClass]="isArray(dados) ? 'lista-array' : 'lista-objeto'">
+      <li *ngFor="let entrada of dados | keyvalue; trackBy: trackByKey">
+        <ng-container *ngIf="verificaSeEObjeto(entrada.value); else entradaPrimitiva">
+          <span
+            class="expand-toggle"
+            (click)="alternar(path ? path + '.' + entrada.key : entrada.key)">
+            {{ eParaExpandir(path ? path + '.' + entrada.key : entrada.key) ? '▼' : '▶' }}
+          </span>
+          <span class="key">"{{ entrada.key }}"</span> :
+          <span class="bracket">{{ isArray(entrada.value) ? '[': '{' }}</span>
+
+          <ng-container *ngIf="eParaExpandir(path ? path + '.' + entrada.key : entrada.key)">
+            <ng-container *ngTemplateOutlet="arvore; context: {
+              $implicit: entrada.value,
+              path: (path ? path + '.' + entrada.key : entrada.key)
+            }"></ng-container>
+          </ng-container>
+
+          <span class="bracket bracket-last">{{ isArray(entrada.value) ? ']' : '}' }}</span>
+        </ng-container>
+
+        <ng-template #entradaPrimitiva>
+          <span class="key">"{{ entrada.key }}"</span> :
+          <span [ngClass]="verificaTipo(entrada.value)">{{ entrada.value }}</span>
+        </ng-template>
+      </li>
+    </ul>
+  </ng-template>
+</div>
